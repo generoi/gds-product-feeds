@@ -3,6 +3,7 @@
 namespace GeneroWP\ProductFeeds;
 
 use GeneroWP\ProductFeeds\Models\Feed;
+use InvalidArgumentException;
 use RuntimeException;
 use WP_CLI;
 
@@ -12,6 +13,7 @@ final class Cli
         private readonly Feeds $feeds,
         private readonly Builder $builder,
         private readonly GoogleTaxonomy $taxonomy,
+        private readonly CategoryMap $map,
     ) {}
 
     /**
@@ -91,6 +93,99 @@ final class Cli
             WP_CLI::log($this->builder->assemble($feed));
         }
         WP_CLI::success('Built.');
+    }
+
+    /**
+     * List the product categories with their Google category.
+     *
+     * ## OPTIONS
+     *
+     * [--missing]
+     * : Only those that neither have a Google category nor inherit one.
+     *
+     * [--lang=<slug>]
+     * : Only this language, with Polylang. Translations share the value.
+     *
+     * [--format=<format>]
+     * : Use csv to fill in the google column for set-categories.
+     * ---
+     * default: table
+     * options:
+     *   - table
+     *   - csv
+     *   - json
+     * ---
+     *
+     * ## EXAMPLES
+     *
+     *     wp product-feeds categories --missing --lang=fi --format=csv > categories.csv
+     *
+     * @param  string[]  $args
+     * @param  array<string, string|bool>  $assoc
+     */
+    public function categories(array $args, array $assoc): void
+    {
+        $rows = $this->map->rows((string) ($assoc['lang'] ?? ''));
+        if ($assoc['missing'] ?? false) {
+            $rows = array_values(array_filter($rows, fn (array $row) => ! $row['google'] && ! $row['inherited']));
+        }
+
+        WP_CLI\Utils\format_items((string) ($assoc['format'] ?? 'table'), $rows, ['id', 'category', 'products', 'google', 'inherited']);
+    }
+
+    /**
+     * Set the Google category of many product categories from a CSV file.
+     *
+     * Reads the columns id and google, both IDs, and skips rows without a
+     * google. Nothing is saved if any row is wrong, and a category that already
+     * has a Google category keeps it.
+     *
+     * ## OPTIONS
+     *
+     * <file>
+     * : The CSV file, or - for STDIN.
+     *
+     * [--dry-run]
+     * : Only show what would change.
+     *
+     * ## EXAMPLES
+     *
+     *     wp product-feeds set-categories categories.csv --dry-run
+     *     wp @production product-feeds set-categories - < categories.csv
+     *
+     * @subcommand set-categories
+     *
+     * @param  string[]  $args
+     * @param  array<string, string|bool>  $assoc
+     */
+    public function setCategories(array $args, array $assoc): void
+    {
+        $dryRun = (bool) ($assoc['dry-run'] ?? false);
+        $file = $args[0] === '-' ? STDIN : (is_file($args[0]) ? fopen($args[0], 'r') : false);
+        if (! $file) {
+            WP_CLI::error("Could not read {$args[0]}.");
+        }
+
+        try {
+            $result = $this->map->apply($this->map->read($file), $dryRun);
+        } catch (InvalidArgumentException|RuntimeException $e) {
+            WP_CLI::error($e->getMessage());
+        }
+
+        foreach ($result['changed'] as $termId => $google) {
+            WP_CLI::log($this->describe($termId, $google));
+        }
+        foreach ($result['kept'] as $termId => $google) {
+            WP_CLI::warning('Kept '.$this->describe($termId, $google));
+        }
+
+        $count = count($result['changed']);
+        WP_CLI::success($dryRun ? "{$count} would change." : "{$count} changed. They are in the feeds after the next full build.");
+    }
+
+    private function describe(int $termId, int $google): string
+    {
+        return "{$termId} ".get_term($termId, 'product_cat')->name.": {$google} ".$this->taxonomy->label($google);
     }
 
     /** @param  array<Feed>  $feeds */

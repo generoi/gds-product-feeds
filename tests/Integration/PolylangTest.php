@@ -90,6 +90,19 @@ class PolylangTest extends TestCase
         $this->assertSame('200', get_term_meta($sv, Category::META, true));
     }
 
+    public function test_a_new_value_replaces_the_one_a_translation_already_has(): void
+    {
+        $fi = $this->term('Sormukset')->term_id;
+        $sv = $this->term('Ringar', lang: 'sv')->term_id;
+        update_term_meta($sv, Category::META, 188);
+        pll_save_term_translations(['fi' => $fi, 'sv' => $sv]);
+
+        update_term_meta($fi, Category::META, 200);
+
+        $this->assertSame(['200'], get_term_meta($sv, Category::META));
+        $this->assertSame(['200'], get_term_meta($fi, Category::META));
+    }
+
     public function test_a_new_translation_starts_with_the_originals_value(): void
     {
         $fi = $this->term('Sormukset')->term_id;

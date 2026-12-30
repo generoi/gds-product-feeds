@@ -23,6 +23,7 @@ final class Polylang implements Adapter
         add_filter('gds/product-feeds/default_categories', [$this, 'defaultCategories']);
         add_filter('gds/product-feeds/new_category_value', [$this, 'newCategoryValue']);
         add_filter('pll_copy_term_metas', [$this, 'syncGoogleCategory'], 10, 3);
+        add_filter('add_term_metadata', [$this, 'keepSingle'], 10, 4);
     }
 
     /**
@@ -78,5 +79,18 @@ final class Polylang implements Adapter
     public function syncGoogleCategory(array $keys, bool $sync, int $from): array
     {
         return get_term_meta($from, Category::META, true) ? [...$keys, Category::META] : $keys;
+    }
+
+    /**
+     * Polylang adds a new value to the translations without looking for one they
+     * already have, which would leave two. Replace it instead.
+     */
+    public function keepSingle(mixed $check, int $termId, string $key, mixed $value): mixed
+    {
+        if ($key !== Category::META || ! metadata_exists('term', $termId, $key)) {
+            return $check;
+        }
+
+        return update_term_meta($termId, $key, $value) !== false;
     }
 }

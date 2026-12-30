@@ -2,10 +2,17 @@
 
 /**
  * Integration only: what the feeds say is decided by WooCommerce's products and
- * Polylang's languages, so the real plugins are dev dependencies loaded here.
+ * Polylang's languages, so the real plugins are loaded here. They are dev
+ * dependencies, unless bootstrap-site.php has pointed these to a site's own.
  */
 $root = dirname(__DIR__);
-$autoload = $root.'/vendor/autoload.php';
+$vendor ??= $root.'/vendor';
+$plugins ??= [
+    $vendor.'/generoi/polylang-pro/polylang.php',
+    $vendor.'/wp-plugin/woocommerce/woocommerce.php',
+    $vendor.'/generoi/polylang-wc/polylang-wc.php',
+];
+$autoload = $vendor.'/autoload.php';
 
 if (! file_exists($autoload)) {
     exit("Run `composer install` first.\n");
@@ -13,7 +20,7 @@ if (! file_exists($autoload)) {
 
 require_once $autoload;
 
-$wpPhpunit = getenv('WP_PHPUNIT__DIR') ?: $root.'/vendor/wp-phpunit/wp-phpunit';
+$wpPhpunit = getenv('WP_PHPUNIT__DIR') ?: $vendor.'/wp-phpunit/wp-phpunit';
 
 require_once $wpPhpunit.'/includes/functions.php';
 
@@ -31,12 +38,11 @@ tests_add_filter('pll_pre_init', function ($polylang): void {
     $polylang->model->languages->clean_cache();
 }, -1);
 
-tests_add_filter('muplugins_loaded', function () use ($root): void {
+tests_add_filter('muplugins_loaded', function () use ($root, $plugins): void {
     // As on a site: this one is an mu-plugin, so it comes first.
-    require $root.'/gds-product-feeds.php';
-    require $root.'/vendor/generoi/polylang-pro/polylang.php';
-    require $root.'/vendor/wp-plugin/woocommerce/woocommerce.php';
-    require $root.'/vendor/generoi/polylang-wc/polylang-wc.php';
+    foreach ([$root.'/gds-product-feeds.php', ...$plugins] as $plugin) {
+        require $plugin;
+    }
 });
 
 // On init after WooCommerce's order types (5): its installer looks for orders.

@@ -60,7 +60,7 @@ final class Xml
         self::text($xml, 'description', $title);
 
         foreach ($paths as $path) {
-            $fragment = is_readable($path) ? file_get_contents($path) : false;
+            $fragment = is_file($path) && is_readable($path) ? file_get_contents($path) : false;
             // A failed read can also come back as an empty string, which no snippet is.
             if ($fragment === false || $fragment === '') {
                 throw new RuntimeException("Could not read {$path}");

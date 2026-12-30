@@ -32,6 +32,17 @@ final class Category
         add_action('edited_product_cat', [$this, 'save']);
     }
 
+    /** @return list<int> */
+    public static function placeholders(): array
+    {
+        /**
+         * Filters the placeholder categories, which say nothing about a product.
+         *
+         * @param  list<int>  $termIds  Woo's "Uncategorized".
+         */
+        return apply_filters('gds/product-feeds/default_categories', [(int) get_option('default_product_cat')]);
+    }
+
     public function registerMeta(): void
     {
         register_term_meta('product_cat', self::META, [

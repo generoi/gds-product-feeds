@@ -25,6 +25,31 @@ Subcategories inherit it, and a product in several categories gets the value of
 the deepest one. With Polylang, a category's translations share the value: set it
 in one language.
 
+### Google categories for a whole shop
+
+List the categories that lack one, fill in the `google` column and import it:
+
+    wp product-feeds categories --missing --lang=fi --format=csv > categories.csv
+    wp product-feeds set-categories categories.csv --dry-run
+    wp product-feeds set-categories categories.csv
+
+`--lang` is for Polylang: the translations get the value too. For a remote site,
+pass the file through STDIN:
+
+    wp @production product-feeds set-categories - < categories.csv
+
+A category that already has a value keeps it, and nothing is saved if any row is
+wrong.
+
+Google's IDs are in `data/google-taxonomy/taxonomy-with-ids.en-US.txt`. An AI
+agent can fill in the column from the category names, with these rules:
+
+- Start with the top-level categories. Subcategories inherit, so give one its own
+  value only when Google has a more specific category for it.
+- Pick the deepest Google category that fits everything in it, and leave a mixed
+  one ("Other") empty. A wrong category is worse than none.
+- Show the uncertain ones to someone who knows the shop before importing.
+
 ## Extending
 
 ### What an item says
@@ -127,3 +152,6 @@ WooCommerce, which Composer installs as dev dependencies.
 
     composer lint
     composer stan
+
+A site can run the same tests against the versions of WordPress and the plugins
+that it has installed, see `tests/bootstrap-site.php`.

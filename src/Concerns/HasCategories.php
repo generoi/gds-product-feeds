@@ -20,7 +20,7 @@ trait HasCategories
      */
     public function categories(): array
     {
-        return $this->root()->categories ??= array_values(array_diff($this->root()->product->get_category_ids(), $this->defaultCategories()));
+        return $this->root()->categories ??= array_values(array_diff($this->root()->product->get_category_ids(), Category::placeholders()));
     }
 
     /** The primary category's path, e.g. "Clothing > Socks". */
@@ -70,16 +70,5 @@ trait HasCategories
         }
 
         return $category;
-    }
-
-    /** @return list<int> */
-    private function defaultCategories(): array
-    {
-        /**
-         * Filters the placeholder categories, which say nothing about a product.
-         *
-         * @param  list<int>  $termIds  Woo's "Uncategorized".
-         */
-        return apply_filters('gds/product-feeds/default_categories', [(int) get_option('default_product_cat')]);
     }
 }
