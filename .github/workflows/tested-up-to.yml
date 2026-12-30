@@ -4,8 +4,6 @@ on:
   schedule:
     - cron: '0 5 * * 1'
   workflow_dispatch:
-  push:
-    branches: [feat/tested-up-to]
 
 permissions:
   contents: write
@@ -13,4 +11,4 @@ permissions:
 
 jobs:
   tested-up-to:
-    uses: generoi/github-actions/.github/workflows/tested-up-to.yml@feat/tested-up-to
+    uses: generoi/github-actions/.github/workflows/tested-up-to.yml@v2
