@@ -9,8 +9,8 @@ Author:       Genero
 Author URI:   https://genero.fi/
 License:      MIT
 Text Domain:  gds-product-feeds
-Tested up to: 7.1
-WC tested up to: 11.3
+Tested up to: 7.2
+WC tested up to: 11.4
 */
 
 use GeneroWP\ProductFeeds\Plugin;
