@@ -35,7 +35,7 @@
         "phpunit/phpunit": "^9.6",
         "szepeviktor/phpstan-wordpress": "^2.0",
         "wp-phpunit/wp-phpunit": "^7.0",
-        "wp-plugin/woocommerce": "^11.0",
+        "wp-plugin/woocommerce": ">=11.0",
         "yoast/phpunit-polyfills": "^2.0"
     },
     "autoload": {
