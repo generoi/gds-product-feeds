@@ -28,6 +28,7 @@
     "require-dev": {
         "generoi/polylang-pro": "^3.9",
         "generoi/polylang-wc": "^2.2",
+        "generoi/sage-cachetags": "^3.9",
         "laravel/pint": "^1.17",
         "php-stubs/woocommerce-stubs": "^11.1",
         "php-stubs/wp-cli-stubs": "^3.0",

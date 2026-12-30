@@ -3,7 +3,7 @@
 namespace GeneroWP\ProductFeeds;
 
 use GeneroWP\ProductFeeds\Adapters\Adapter;
-use GeneroWP\ProductFeeds\Adapters\Kinsta;
+use GeneroWP\ProductFeeds\Adapters\CacheTags;
 use GeneroWP\ProductFeeds\Adapters\Polylang;
 
 final class Plugin
@@ -42,6 +42,6 @@ final class Plugin
          *
          * @param  list<Adapter>  $adapters
          */
-        return apply_filters('gds/product-feeds/adapters', [new Polylang, new Kinsta]);
+        return apply_filters('gds/product-feeds/adapters', [new Polylang, new CacheTags]);
     }
 }

@@ -53,8 +53,11 @@ agent can fill in the column from the category names, with these rules:
 ### Caching
 
 Purge a feed from the CDN when it is rewritten, or Google and Meta keep getting
-the previous one. On Kinsta, whose CDN keeps `.xml` files for a year, the plugin
-does it. For another CDN, use the `gds/product-feeds/assembled` action.
+the previous one: Kinsta's keeps `.xml` files for a year. With
+[sage-cachetags](https://github.com/generoi/sage-cachetags) the plugin does it,
+through the invalidators the site has set up. Cloudflare and Fastly purge by a
+header that a static file doesn't have, so there, and without sage-cachetags, use
+the `gds/product-feeds/assembled` action.
 
 ## Extending
 
