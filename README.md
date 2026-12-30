@@ -9,14 +9,14 @@ specification; Meta documents other values for availability, so give it
 
 It is an mu-plugin, so there is nothing to activate. The feeds are at:
 
-    /product-feeds/<key>.xml
+    /?product-feed=<key>
 
-With Polylang there is a feed per language, keyed by its slug (`fi.xml`,
-`sv.xml`); otherwise there is one, `default.xml`.
+With Polylang there is a feed per language, keyed by its slug (`fi`, `sv`);
+otherwise there is one, `default`.
 
 They are built in the background and sent by WordPress with `no-store`, so no
-cache has to be purged when one changes. A host or CDN rule that caches `.xml`
-whatever the site says must leave `/product-feeds/` out.
+cache has to be purged when one changes. The query string is there for Kinsta,
+whose page cache ignores `no-store` but keeps no URL that has one.
 
 A changed product is rebuilt in the background with Action Scheduler and its
 feeds rewritten at most every 15 minutes. Everything is rebuilt daily at 03:00

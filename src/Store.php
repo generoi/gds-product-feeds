@@ -24,7 +24,7 @@ final class Store
     public function feedUrl(Feed $feed): string
     {
         // Not home_url(), which Polylang adds the language to.
-        return untrailingslashit(get_option('home'))."/product-feeds/{$feed->key}.xml";
+        return untrailingslashit(get_option('home')).'/?'.Endpoint::PARAM."={$feed->key}";
     }
 
     public function write(Feed $feed, int $productId, string $xml): void

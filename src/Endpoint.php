@@ -2,14 +2,15 @@
 
 namespace GeneroWP\ProductFeeds;
 
-use WP;
-
 /**
- * Sends the feeds from /product-feeds/<key>.xml. The web server could send the
- * files itself, but then a CDN decides how long it keeps them (Kinsta's: a year).
+ * Sends the feeds from /?product-feed=<key>, never cached. As files, a CDN
+ * would decide how long to keep them (Kinsta's: a year). And it has to be a
+ * query string: Kinsta's page cache keeps any other URL, whatever headers say.
  */
 final class Endpoint
 {
+    public const PARAM = 'product-feed';
+
     public function __construct(private readonly Feeds $feeds, private readonly Store $store) {}
 
     public function register(): void
@@ -17,10 +18,10 @@ final class Endpoint
         add_action('parse_request', [$this, 'maybeSend'], 0);
     }
 
-    public function maybeSend(WP $wp): void
+    public function maybeSend(): void
     {
-        $path = $this->file((string) $wp->request);
-        if ($path === null) {
+        $key = $_GET[self::PARAM] ?? null;
+        if (! is_string($key)) {
             return;
         }
 
@@ -29,24 +30,26 @@ final class Endpoint
             ob_end_clean();
         }
 
-        status_header(200);
         nocache_headers();
-        // nginx's own page cache.
-        header('X-Accel-Expires: 0');
-        header('Content-Type: application/xml; charset=utf-8');
         header('X-Robots-Tag: noindex');
+
+        $path = $this->file($key);
+        if ($path === null) {
+            status_header(404);
+            header('Content-Type: text/plain; charset=utf-8');
+            exit("There is no such feed, or it hasn't been built yet.\n");
+        }
+
+        status_header(200);
+        header('Content-Type: application/xml; charset=utf-8');
         readfile($path);
         exit;
     }
 
-    /** The file for a requested path, or null when it isn't a feed, or one that has yet to be built. */
-    public function file(string $request): ?string
+    /** A feed's file, or null when there is no such feed or it has yet to be built. */
+    public function file(string $key): ?string
     {
-        if (! preg_match('#^product-feeds/([A-Za-z0-9_-]+)\.xml$#', $request, $matches)) {
-            return null;
-        }
-
-        $feed = $this->feeds->all()[$matches[1]] ?? null;
+        $feed = $this->feeds->all()[$key] ?? null;
         $path = $feed ? $this->store->feedPath($feed) : null;
 
         return $path && file_exists($path) ? $path : null;
