@@ -20,11 +20,13 @@ final class Plugin
         }
 
         $feeds = new Feeds;
-        $builder = new Builder(new Store);
+        $store = new Store;
+        $builder = new Builder($store);
         $taxonomy = new GoogleTaxonomy;
 
         (new Category($taxonomy))->register();
         (new Queue($feeds, $builder))->register();
+        (new Endpoint($feeds, $store))->register();
 
         if (defined('WP_CLI') && WP_CLI) {
             \WP_CLI::add_command('product-feeds', new Cli($feeds, $builder, $taxonomy, new CategoryMap($taxonomy)));
