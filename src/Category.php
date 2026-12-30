@@ -45,12 +45,18 @@ final class Category
 
     public function addField(): void
     {
+        /**
+         * Filters what the field of a new category starts with.
+         *
+         * @param  int  $googleId  A Google category ID, 0 for none.
+         */
+        $id = (int) apply_filters('gds/product-feeds/new_category_value', 0);
         ?>
         <div class="form-field">
             <label for="<?= esc_attr(self::META) ?>"><?= esc_html__('Google product category ID', 'gds-product-feeds') ?></label>
-            <?php $this->input(0) ?>
+            <?php $this->input($id) ?>
             <p><?php $this->description() ?></p>
-            <p><?php $this->current(0, 0) ?></p>
+            <p><?php $this->current($id, 0) ?></p>
         </div>
         <?php
     }

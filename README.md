@@ -22,7 +22,8 @@ UTC, which is also what creates the feeds the first time. To do it now:
 
 Google's product category is set per product category, on its edit screen.
 Subcategories inherit it, and a product in several categories gets the value of
-the deepest one.
+the deepest one. With Polylang, a category's translations share the value: set it
+in one language.
 
 ## Extending
 
@@ -109,6 +110,7 @@ plugin or an mu-plugin.
 | `gds/product-feeds/item` | One item's finished fields; return `[]` to leave it out |
 | `gds/product-feeds/product_ids` | Which products are considered at all |
 | `gds/product-feeds/default_categories` | Placeholder categories to ignore |
+| `gds/product-feeds/new_category_value` | The Google category a new product category starts with |
 | `gds/product-feeds/full_build_schedule` | Cron expression of the full rebuild, `''` for none |
 | `gds/product-feeds/assemble_interval` | Least seconds between two writes of a feed |
 | `gds/product-feeds/adapters` | The `Adapter` objects |

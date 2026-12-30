@@ -2,10 +2,14 @@
 
 namespace GeneroWP\ProductFeeds\Adapters;
 
+use GeneroWP\ProductFeeds\Category;
 use GeneroWP\ProductFeeds\Models\Feed;
 use GeneroWP\ProductFeeds\Models\PolylangFeed;
 
-/** One feed per language, each with the products written in that language. */
+/**
+ * One feed per language, each with the products written in that language, and
+ * one Google category for a product category and its translations.
+ */
 final class Polylang implements Adapter
 {
     public function isActive(): bool
@@ -17,6 +21,8 @@ final class Polylang implements Adapter
     {
         add_filter('gds/product-feeds/feeds', [$this, 'feeds'], 5);
         add_filter('gds/product-feeds/default_categories', [$this, 'defaultCategories']);
+        add_filter('gds/product-feeds/new_category_value', [$this, 'newCategoryValue']);
+        add_filter('pll_copy_term_metas', [$this, 'syncGoogleCategory'], 10, 3);
     }
 
     /**
@@ -48,5 +54,29 @@ final class Polylang implements Adapter
     public function defaultCategories(array $termIds): array
     {
         return array_values(array_unique(array_merge($termIds, ...array_map(fn (int $id) => array_values(pll_get_term_translations($id)), $termIds))));
+    }
+
+    /** The field of a new translation starts with the original's value. */
+    public function newCategoryValue(int $googleId): int
+    {
+        // Set by Polylang's "add a translation" links.
+        $from = isset($_GET['new_lang'], $_GET['from_tag']) && is_numeric($_GET['from_tag']) ? (int) $_GET['from_tag'] : 0;
+
+        return $from ? (int) get_term_meta($from, Category::META, true) : $googleId;
+    }
+
+    /**
+     * Keeps the Google category the same in every language, whichever one it is
+     * set, changed or removed in.
+     *
+     * Polylang also copies whenever a term is saved, a missing value included.
+     * A translation that has none yet must not remove it from the others.
+     *
+     * @param  list<string>  $keys
+     * @return list<string>
+     */
+    public function syncGoogleCategory(array $keys, bool $sync, int $from): array
+    {
+        return get_term_meta($from, Category::META, true) ? [...$keys, Category::META] : $keys;
     }
 }
