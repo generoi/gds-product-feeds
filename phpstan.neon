@@ -8,6 +8,8 @@ parameters:
     paths:
         - src
         - gds-product-feeds.php
+        # Traits are analysed where they are used, and only sites use MetaFormat.
+        - tests/Support/MetaFeed.php
     bootstrapFiles:
         - vendor/php-stubs/woocommerce-stubs/woocommerce-stubs.php
         - vendor/php-stubs/woocommerce-stubs/woocommerce-packages-stubs.php

@@ -49,6 +49,21 @@ class CategoryTest extends TestCase
         $this->assertSame('1604', $item['google_product_category']);
     }
 
+    public function test_the_deepest_category_with_a_value_wins_over_a_general_one(): void
+    {
+        $jewelry = $this->term('Jewelry');
+        $gold = $this->term('Gold', parent: $jewelry->term_id);
+        $rings = $this->term('Rings', parent: $jewelry->term_id);
+        $solitaire = $this->term('Solitaire', parent: $rings->term_id);
+        update_term_meta($jewelry->term_id, Category::META, 188);
+        update_term_meta($rings->term_id, Category::META, 200);
+
+        foreach ([[$jewelry, $gold, $rings], [$jewelry, $solitaire]] as $terms) {
+            $item = $this->itemOf($this->simple(['categories' => array_column($terms, 'term_id')]));
+            $this->assertSame('200', $item['google_product_category']);
+        }
+    }
+
     public function test_the_product_type_is_the_category_path(): void
     {
         $clothing = $this->term('Vaatteet');

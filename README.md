@@ -1,7 +1,9 @@
 # GDS Product Feeds
 
-Product feeds for WooCommerce as RSS 2.0 files, which Google Merchant Center and
-Meta Commerce Manager both read: one URL serves both.
+Product feeds for WooCommerce as RSS 2.0 files, the format that Google Merchant
+Center and Meta Commerce Manager both read. The feeds follow Google's
+specification; Meta documents other values for availability, so give it
+[a feed of its own](#a-feed-for-meta).
 
     composer require generoi/gds-product-feeds
 
@@ -19,7 +21,8 @@ UTC, which is also what creates the feeds the first time. To do it now:
     wp product-feeds build --full
 
 Google's product category is set per product category, on its edit screen.
-Subcategories inherit it.
+Subcategories inherit it, and a product in several categories gets the value of
+the deepest one.
 
 ## Extending
 
@@ -74,6 +77,21 @@ add_filter('gds/product-feeds/feeds', fn (array $feeds) => [
     ...$feeds,
     new WatchFeed(key: 'watches', lang: 'en', country: 'FI', currency: 'EUR', url: home_url('/')),
 ]);
+```
+
+#### A feed for Meta
+
+The `MetaFormat` trait writes availability the way Meta documents it. With
+Polylang, extend `PolylangFeed` instead of `Feed` and add one per language.
+
+```php
+use GeneroWP\ProductFeeds\Concerns\MetaFormat;
+use GeneroWP\ProductFeeds\Models\Feed;
+
+class MetaFeed extends Feed
+{
+    use MetaFormat;
+}
 ```
 
 ### Other plugins

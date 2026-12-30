@@ -43,19 +43,33 @@ trait HasCategories
         return implode(' > ', $names);
     }
 
-    /** The first Google category set on one of the categories or its nearest ancestor. */
+    /**
+     * The Google category of the deepest of the categories and their ancestors
+     * that has one: a gold ring in "Jewelry > Gold" and "Jewelry > Rings" is a
+     * ring, even if only "Jewelry" and "Rings" have a value.
+     */
     public function googleCategory(): string
     {
+        $category = '';
+        $deepest = -1;
         foreach ($this->categories() as $termId) {
-            foreach ([$termId, ...get_ancestors($termId, 'product_cat', 'taxonomy')] as $id) {
+            $path = [$termId, ...get_ancestors($termId, 'product_cat', 'taxonomy')];
+            foreach ($path as $i => $id) {
                 $google = (int) get_term_meta($id, Category::META, true);
-                if ($google) {
-                    return (string) $google;
+                if (! $google) {
+                    continue;
                 }
+
+                $depth = count($path) - $i;
+                if ($depth > $deepest) {
+                    $deepest = $depth;
+                    $category = (string) $google;
+                }
+                break;
             }
         }
 
-        return '';
+        return $category;
     }
 
     /** @return list<int> */

@@ -151,7 +151,7 @@ final class Builder
          * @param  Item  $item
          * @param  Feed  $feed
          */
-        return $present(apply_filters('gds/product-feeds/item', $present($item->fields($feed)), $item, $feed));
+        return $present(apply_filters('gds/product-feeds/item', $present($feed->fields($item)), $item, $feed));
     }
 
     /**

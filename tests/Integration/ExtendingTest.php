@@ -6,6 +6,7 @@ use GeneroWP\ProductFeeds\Feeds;
 use GeneroWP\ProductFeeds\Models\Feed;
 use GeneroWP\ProductFeeds\Models\Item;
 use GeneroWP\ProductFeeds\Tests\Support\CheapFeed;
+use GeneroWP\ProductFeeds\Tests\Support\MetaFeed;
 use GeneroWP\ProductFeeds\Tests\Support\ShopItem;
 use GeneroWP\ProductFeeds\Tests\Support\TestCase;
 use InvalidArgumentException;
@@ -77,6 +78,16 @@ class ExtendingTest extends TestCase
         }
 
         $this->assertSame('restore', end(CheapFeed::$calls));
+    }
+
+    public function test_a_feed_for_meta_spells_availability_its_way_beside_the_others(): void
+    {
+        add_filter('gds/product-feeds/feeds', fn (array $feeds) => [...$feeds, new MetaFeed('meta-fi', 'fi', 'FI', 'EUR', home_url('/'))]);
+
+        foreach (['instock' => 'in stock', 'onbackorder' => 'in stock', 'outofstock' => 'out of stock'] as $status => $expected) {
+            $this->assertSame($expected, $this->itemOf($this->simple(['stock' => $status]), 'meta-fi')['availability']);
+        }
+        $this->assertSame('in_stock', $this->itemOf($this->simple())['availability']);
     }
 
     public function test_the_item_filter_adds_fields_and_leaves_items_out(): void

@@ -33,6 +33,17 @@ class Feed
         return true;
     }
 
+    /**
+     * What an item says in this feed, for a service that wants something else
+     * than the others, see Concerns\MetaFormat.
+     *
+     * @return array<string, mixed> See Item::fields().
+     */
+    public function fields(Item $item): array
+    {
+        return $item->fields($this);
+    }
+
     /** Called before items are rendered, to switch the request to the feed's language or currency. */
     public function switchTo(): void {}
 
