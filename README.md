@@ -50,6 +50,12 @@ agent can fill in the column from the category names, with these rules:
   one ("Other") empty. A wrong category is worse than none.
 - Show the uncertain ones to someone who knows the shop before importing.
 
+### Caching
+
+Purge a feed from the CDN when it is rewritten, or Google and Meta keep getting
+the previous one. On Kinsta, whose CDN keeps `.xml` files for a year, the plugin
+does it. For another CDN, use the `gds/product-feeds/assembled` action.
+
 ## Extending
 
 ### What an item says

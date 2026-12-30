@@ -100,7 +100,17 @@ final class Builder
         $this->store->assemble($feed);
         update_option(Queue::assembledOption($feed->key), time(), false);
 
-        return $this->store->feedUrl($feed);
+        $url = $this->store->feedUrl($feed);
+
+        /**
+         * Runs when a feed's file has been replaced, e.g. to purge it from a CDN.
+         *
+         * @param  Feed  $feed
+         * @param  string  $url
+         */
+        do_action('gds/product-feeds/assembled', $feed, $url);
+
+        return $url;
     }
 
     /** @return class-string<Item> */
