@@ -20,7 +20,7 @@ class PipelineTest extends TestCase
         $variable = $this->variable([['color' => 'Blue', 'size' => '42'], ['color' => 'Red', 'size' => '44']]);
         $this->build($simple->get_id(), $variable->get_id());
 
-        $this->assertSame('http://example.org/uploads/gds-product-feeds/fi.xml', $this->builder->assemble($this->feed()));
+        $this->assertSame(get_option('home').'/product-feeds/fi.xml', $this->builder->assemble($this->feed()));
 
         $document = new DOMDocument;
         $this->assertTrue($document->load($this->store->feedPath($this->feed())));

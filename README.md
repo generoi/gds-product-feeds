@@ -7,12 +7,16 @@ specification; Meta documents other values for availability, so give it
 
     composer require generoi/gds-product-feeds
 
-It is an mu-plugin, so there is nothing to activate. The feeds are static files:
+It is an mu-plugin, so there is nothing to activate. The feeds are at:
 
-    /app/uploads/gds-product-feeds/<key>.xml
+    /product-feeds/<key>.xml
 
 With Polylang there is a feed per language, keyed by its slug (`fi.xml`,
 `sv.xml`); otherwise there is one, `default.xml`.
+
+They are built in the background and sent by WordPress with `no-store`, so no
+cache has to be purged when one changes. A host or CDN rule that caches `.xml`
+whatever the site says must leave `/product-feeds/` out.
 
 A changed product is rebuilt in the background with Action Scheduler and its
 feeds rewritten at most every 15 minutes. Everything is rebuilt daily at 03:00
@@ -49,15 +53,6 @@ agent can fill in the column from the category names, with these rules:
 - Pick the deepest Google category that fits everything in it, and leave a mixed
   one ("Other") empty. A wrong category is worse than none.
 - Show the uncertain ones to someone who knows the shop before importing.
-
-### Caching
-
-Purge a feed from the CDN when it is rewritten, or Google and Meta keep getting
-the previous one: Kinsta's keeps `.xml` files for a year. With
-[sage-cachetags](https://github.com/generoi/sage-cachetags) the plugin does it,
-through the invalidators the site has set up. Cloudflare and Fastly purge by a
-header that a static file doesn't have, so there, and without sage-cachetags, use
-the `gds/product-feeds/assembled` action.
 
 ## Extending
 

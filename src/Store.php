@@ -6,8 +6,8 @@ use GeneroWP\ProductFeeds\Models\Feed;
 use RuntimeException;
 
 /**
- * The files: one snippet per product and feed, joined into the feed that is
- * served as a static file from uploads.
+ * The files: one snippet per product and feed, joined into the feed that
+ * Endpoint sends.
  */
 final class Store
 {
@@ -18,12 +18,13 @@ final class Store
 
     public function feedPath(Feed $feed): string
     {
-        return "{$this->root()}/{$feed->key}.xml";
+        return "{$this->root()}/{$feed->key}/feed.xml";
     }
 
     public function feedUrl(Feed $feed): string
     {
-        return wp_upload_dir(null, false)['baseurl']."/gds-product-feeds/{$feed->key}.xml";
+        // Not home_url(), which Polylang adds the language to.
+        return untrailingslashit(get_option('home'))."/product-feeds/{$feed->key}.xml";
     }
 
     public function write(Feed $feed, int $productId, string $xml): void
