@@ -1,0 +1,9 @@
+# Keep npm's flat node_modules layout, as the other gds-* plugins do.
+nodeLinker: hoisted
+
+# Wait a week before installing a newly published version (in minutes).
+minimumReleaseAge: 10080
+
+# Ships prebuilt binaries; its script only builds one when that is missing.
+allowBuilds:
+  fs-ext-extra-prebuilt: false

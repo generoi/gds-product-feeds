@@ -1,0 +1,64 @@
+{
+    "name": "generoi/gds-product-feeds",
+    "type": "wordpress-muplugin",
+    "license": "MIT",
+    "description": "Google Merchant Center and Meta catalog feeds for WooCommerce, extendable per site with feed and item classes",
+    "homepage": "https://github.com/generoi/gds-product-feeds",
+    "authors": [
+        {
+            "name": "Genero",
+            "email": "info@genero.fi"
+        }
+    ],
+    "repositories": [
+        {
+            "type": "composer",
+            "url": "https://generoi.github.io/packagist/",
+            "only": ["generoi/*"]
+        },
+        {
+            "type": "composer",
+            "url": "https://repo.wp-packages.org",
+            "only": ["wp-plugin/*"]
+        }
+    ],
+    "require": {
+        "php": ">=8.3"
+    },
+    "require-dev": {
+        "generoi/polylang-pro": "^3.9",
+        "generoi/polylang-wc": "^2.2",
+        "laravel/pint": "^1.17",
+        "php-stubs/woocommerce-stubs": "^11.1",
+        "php-stubs/wp-cli-stubs": "^3.0",
+        "phpstan/phpstan": "^2.2",
+        "phpunit/phpunit": "^9.6",
+        "szepeviktor/phpstan-wordpress": "^2.0",
+        "wp-phpunit/wp-phpunit": "^7.0",
+        "wp-plugin/woocommerce": "^11.0",
+        "yoast/phpunit-polyfills": "^2.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "GeneroWP\\ProductFeeds\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "GeneroWP\\ProductFeeds\\Tests\\": "tests/"
+        }
+    },
+    "scripts": {
+        "lint": "pint --test",
+        "lint:fix": "pint",
+        "test": "phpunit",
+        "test:wp-env": "pnpm run test:php",
+        "stan": "./vendor/bin/phpstan analyse --memory-limit=2G"
+    },
+    "config": {
+        "sort-packages": true,
+        "allow-plugins": {
+            "composer/installers": false
+        }
+    }
+}

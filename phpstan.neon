@@ -1,0 +1,18 @@
+includes:
+    - vendor/szepeviktor/phpstan-wordpress/extension.neon
+
+parameters:
+    level: 6
+    # What a filter returns is up to whoever hooks it, whatever its docblock says.
+    treatPhpDocTypesAsCertain: false
+    paths:
+        - src
+        - gds-product-feeds.php
+    bootstrapFiles:
+        - vendor/php-stubs/woocommerce-stubs/woocommerce-stubs.php
+        - vendor/php-stubs/woocommerce-stubs/woocommerce-packages-stubs.php
+        - vendor/php-stubs/wp-cli-stubs/wp-cli-stubs.php
+    # Polylang is a dev dependency for the tests; its adapter only runs when it
+    # is there.
+    scanFiles:
+        - vendor/generoi/polylang-pro/vendor/wpsyntex/polylang/src/api.php
